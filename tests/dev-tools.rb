@@ -6,7 +6,7 @@ app.signal_connect(:activate) do
   window = Gtk::ApplicationWindow.new(app)
   window.set_default_size(1200, 800)
 
-  view = WebKit2Gtk::WebView.new
+  view = WebKitGtk::WebView.new
   
   # Enable developer extras
   settings = view.settings
@@ -21,7 +21,7 @@ app.signal_connect(:activate) do
   # Or attach it to the window (docked)
   # inspector.attach
   
-  view.load_uri("https://example.com")
+  view.load_uri("https://secure.tradeportal.pro")
   
   window.add(view)
   window.show_all

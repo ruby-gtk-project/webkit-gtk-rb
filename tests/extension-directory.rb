@@ -2,7 +2,7 @@ require "webkit2-gtk"
 
 app = Gtk::Application.new("com.example.browser", :flags_none)
 
-context = WebKit2Gtk::WebContext.default
+context = WebKitGtk::WebContext.default
 extensions_dir = File.expand_path("./extensions", __dir__)
 context.set_web_extensions_directory(extensions_dir)
 
@@ -16,7 +16,7 @@ app.signal_connect(:activate) do
   window = Gtk::ApplicationWindow.new(app)
   window.set_default_size(1200, 800)
 
-  view = WebKit2Gtk::WebView.new(context: context)
+  view = WebKitGtk::WebView.new(context: context)
   view.settings.enable_developer_extras = true
   view.load_uri("https://example.com")
 

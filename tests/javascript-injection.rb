@@ -13,7 +13,7 @@ require "webkit2-gtk"
 # end
 
 # Or fire-and-forget
-@view.run_javascript("alert('Hello from Ruby!')")
+# @view.run_javascript("alert('Hello from Ruby!')")
 
 class Browser
   def initialize
@@ -25,7 +25,7 @@ class Browser
     @window = Gtk::ApplicationWindow.new(@app)
     @window.set_default_size(1200, 800)
 
-    @view = WebKit2Gtk::WebView.new
+    @view = WebKitGtk::WebView.new
     configure_settings
     setup_user_content
     setup_message_handler
@@ -45,7 +45,7 @@ class Browser
     content_manager = @view.user_content_manager
 
     # Inject CSS
-    css = WebKit2Gtk::UserStyleSheet.new(
+    css = WebKitGtk::UserStyleSheet.new(
       "body { background: #1a1a2e !important; }",
       :all_frames,
       :user,
@@ -55,7 +55,7 @@ class Browser
     content_manager.add_style_sheet(css)
 
     # Inject JavaScript that runs at document start
-    js = WebKit2Gtk::UserScript.new(
+    js = WebKitGtk::UserScript.new(
       <<~JS,
         console.log('Extension loaded!');
         

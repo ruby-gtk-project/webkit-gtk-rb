@@ -38,13 +38,13 @@ app.signal_connect(:activate) do
   box.pack_start(entry)
 
   # For supporting http_proxy and https_proxy.
-  # view_context = WebKit2Gtk::WebContext.new
-  # proxy_settings = WebKit2Gtk::NetworkProxySettings.new
+  # view_context = WebKitGtk::WebContext.new
+  # proxy_settings = WebKitGtk::NetworkProxySettings.new
   # proxy_settings.add_proxy_for_scheme("http", ENV["http_proxy"])
   # proxy_settings.add_proxy_for_scheme("https", ENV["https_proxy"])
   # view_context.set_network_proxy_settings(:custom, proxy_settings)
-  # view = WebKit2Gtk::WebView.new(context: view_context)
-  view = WebKit2Gtk::WebView.new
+  # view = WebKitGtk::WebView.new(context: view_context)
+  view = WebKitGtk::WebView.new
   view.signal_connect("load-changed") do |_, load_event|
     p [:load_changed, view.uri, load_event]
     entry.text = view.uri

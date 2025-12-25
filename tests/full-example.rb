@@ -2,15 +2,15 @@ require "webkit2-gtk"
 
 module BrowserExtensions
   UserScript = ->(code, inject_time = :start) {
-    WebKit2Gtk::UserScript.new(code, :all_frames, inject_time, nil, nil)
+    WebKitGtk::UserScript.new(code, :all_frames, inject_time, nil, nil)
   }
 
   UserStyleSheet = ->(css) {
-    WebKit2Gtk::UserStyleSheet.new(css, :all_frames, :user, nil, nil)
+    WebKitGtk::UserStyleSheet.new(css, :all_frames, :user, nil, nil)
   }
 
   ContentBlocker = ->(json_rules) {
-    WebKit2Gtk::UserContentFilter.new(json_rules)
+    WebKitGtk::UserContentFilter.new(json_rules)
   }
 end
 
@@ -42,7 +42,7 @@ class ExtensibleBrowser
   end
 
   def build_view
-    WebKit2Gtk::WebView.new.tap { |view|
+    WebKitGtk::WebView.new.tap { |view|
       configure_settings(view)
       install_extensions(view)
       view.load_uri(@uri)
@@ -62,8 +62,8 @@ class ExtensibleBrowser
     
     EXTENSIONS.each { |ext|
       case ext
-      when WebKit2Gtk::UserScript then manager.add_script(ext)
-      when WebKit2Gtk::UserStyleSheet then manager.add_style_sheet(ext)
+      when WebKitGtk::UserScript then manager.add_script(ext)
+      when WebKitGtk::UserStyleSheet then manager.add_style_sheet(ext)
       end
     }
   end
