@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+
+ENV['GTK_A11Y'] = 'none'
+
+require 'fileutils'
+require 'uri'
+require 'webkit-gtk'
+require 'drb/drb'
+require 'listen'
+require 'active_support/all'
+require 'cgi'
+
+require 'gtk4'
+
+require_relative 'user_content'
+require_relative 'history'
+require_relative 'bookmarks'
+require_relative 'bookmarks/dialog'
+require_relative 'bookmarks/sidebar'
+
+include Gdk::Keyval
+
+USER_CONTENT_DIR = "/root/.browser/user_content"
+SOCKET_DIR = "/root/tmp/browsers"
+DATA_DIR = "/root/.browser/data"
+
+FileUtils.mkdir_p(DATA_DIR)
+FileUtils.mkdir_p(USER_CONTENT_DIR)
+FileUtils.mkdir_p(SOCKET_DIR)
+
+ENV['WEBKIT_DATA_DIR'] = DATA_DIR
+
+
+
+Browser.new(initial_uri: URI.parse(ARGV.shift || "https://secure.tradeportal.pro/")).tap do |browser|
+  FileUtils.mkdir_p(SOCKET_DIR)
+
+  Thread.new {
+    DRb.start_service("drbunix://#{SOCKET_DIR}/#{Time.now.to_i}.sock", browser)
+    DRb.thread.join
+  }
+end.run
+
