@@ -1,44 +1,52 @@
+require_relative './bookmarks/record'
 require_relative './bookmarks/list'
 
 module Browser
   class Bookmarks
-    def initialize(path)
-      @path = path
+
+    include Enumerable
+    include Browser::Jsonl
+
+    def each(&) = @records.each(&)
+
+    FILE_PATH = File.expand_path("bookmarks.jsonl", __dir__)
+
+    def initialize(path = FILE_PATH)
+      ensure_file_exists(path)
+      @records = read_jsonl || []
     end
 
-    def add(uri, title)
-      File.open(@path, "a") do |file|
-        file.puts(
-          JSON.generate({
-            uri: uri,
-            title: title,
-            created_at: Time.now.iso8601
-          })
+    def build_record_constant(attributes = {})
+      Browser::Bookmarks::Record.new(attributes)
+    end
+
+    def add(uri, description)
+      unless bookmarked?(uri)
+        @records << build_record_constant(
+          uri: uri,
+          description: description
         )
+        write_jsonl(@records)
       end
     end
 
     def remove(uri)
-      if File.exist?(@path)
-        entries = all.reject { _1[:uri] == uri }
-        File.write(@path, entries.map { JSON.generate(_1) }.join("\n") + "\n")
+      if bookmarked?(uri)
+        @records = @records.reject do |record|
+          record.uri == uri
+        end
+        write_jsonl(@records)
       end
     end
 
-    def all
-      if File.exist?(@path)
-        File.readlines(@path).filter_map { JSON.parse(_1, symbolize_names: true) rescue nil }
-      else
-        []
-      end
-    end
+    def all = self # because Enumerable
 
     def search(query)
-      all.select { _1[:uri].include?(query) || _1[:title]&.include?(query) }
+      all.select { _1.uri.include?(query) || _1.title&.include?(query) }
     end
 
     def bookmarked?(uri)
-      all.any? { _1[:uri] == uri }
+      all.any? { _1.uri == uri }
     end
   end
 end

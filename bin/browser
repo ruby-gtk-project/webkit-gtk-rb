@@ -3,18 +3,8 @@
 ENV['GTK_A11Y'] = 'none'
 
 require 'fileutils'
-require 'uri'
-require 'webkit-gtk'
-require 'drb/drb'
-require 'listen'
-require 'active_support/all'
-require 'cgi'
-
-require 'gtk4'
 
 require_relative "#{__dir__}/../lib/browser"
-
-include Gdk::Keyval
 
 USER_CONTENT_DIR = "/root/.browser/user_content"
 SOCKET_DIR = "/root/tmp/browsers"

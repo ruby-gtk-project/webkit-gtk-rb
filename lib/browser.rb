@@ -1,3 +1,13 @@
+require 'gtk4'
+require 'webkit-gtk'
+require 'uri'
+require 'drb/drb'
+require 'listen'
+require 'cgi'
+require 'active_support/all'
+require 'active_model'
+
+require_relative './browser/jsonl'
 require_relative "./browser/view"
 require_relative "./browser/user_content"
 require_relative "./browser/main"

@@ -1,5 +1,7 @@
 module Browser
   class Main
+    include Gdk::Keyval
+
     def initialize(initial_uri:)
       @initial_uri = initial_uri
     end
@@ -32,12 +34,13 @@ module Browser
           bookmarks.add(uri, web_view.title)
         end
 
+        sidebar.bookmarks_list.refresh
         update_bookmark_button
       end
     end
 
     def update_bookmark_button
-      bookmark_btn.label = bookmarks.bookmarked?(web_view.uri) ? "★" : "☆"
+      navbar.bookmark_btn.label = bookmarks.bookmarked?(web_view.uri) ? "★" : "☆"
     end
 
     def web_view
@@ -75,6 +78,7 @@ module Browser
       web_view.signal_connect("load-changed") do |_, event|
         navbar.entry.text = web_view.uri if web_view.uri
         navbar.update_nav_buttons
+        update_bookmark_button
 
         if event == :finished && web_view.uri
           history.add(web_view.uri, web_view.title)

@@ -4,6 +4,7 @@ module Browser
     def update_nav_buttons
       back_btn.sensitive = @main.web_view.can_go_back?
       forward_btn.sensitive = @main.web_view.can_go_forward?
+      stop_btn.sensitive = @main.web_view.loading?
     end
 
     def back_btn     = @back_btn ||= Gtk::Button.new(label: "←")
