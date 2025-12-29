@@ -24,7 +24,7 @@ module Browser
     end
     def new_tab
       tab_manager.add
-      tab_manager.notebook.page = tab_manager.notebook.n_pages - 1
+      tab_manager.notebook.page = tab_manager.notebook.n_pages
     end
     def close_current_tab = close_tab(tab_manager.current)
     def close_tab(tab) = tab_manager.close(tab)
@@ -64,6 +64,7 @@ module Browser
         window.child = content_pane
 
         Gtk::EventControllerKey.new.tap do |c|
+          @key_event_handler = c
           c.signal_connect(:key_pressed) do |_, keyval, keycode, state|
             handle_shortcut(state, keyval)
           end
@@ -86,7 +87,10 @@ module Browser
     # --------------------------------
     # Browser Controll Actions
     # --------------------------------
-    def navigate(uri) = GLib::Idle.add { web_view.load_uri(uri); false }
+    def navigate(uri) = GLib::Idle.add {
+      web_view.stop_loading
+      web_view.load_uri(uri); false
+    }
     def execute_js(code) = GLib::Idle.add { web_view.evaluate_javascript(code, -1, nil, nil, nil) { |_, result| }; false }
     def open_inspector = GLib::Idle.add { web_view.inspector.show; false }
     def reload  = GLib::Idle.add { web_view.reload; false }

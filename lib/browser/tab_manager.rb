@@ -10,7 +10,9 @@ module Browser
 
     def tabs = @tabs ||= []
 
-    def current = tabs[notebook.current_page]
+    def current
+      tabs[notebook.current_page]
+    end
 
     def add(new_tab = nil)
       (new_tab || build_new_tab).then do |tab|
