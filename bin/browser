@@ -13,11 +13,6 @@ require 'cgi'
 require 'gtk4'
 
 require_relative "#{__dir__}/../lib/browser"
-require_relative "#{__dir__}/../lib/browser/user_content"
-require_relative "#{__dir__}/../lib/browser/history"
-require_relative "#{__dir__}/../lib/browser/bookmarks"
-#require_relative "#{__dir__}/../lib/browser/bookmarks/dialog"
-#require_relative "#{__dir__}/../lib/browser/bookmarks/sidebar"
 
 include Gdk::Keyval
 
@@ -33,7 +28,7 @@ ENV['WEBKIT_DATA_DIR'] = DATA_DIR
 
 
 
-Browser.new(initial_uri: URI.parse(ARGV.shift || "https://secure.tradeportal.pro/")).tap do |browser|
+Browser::Main.new(initial_uri: URI.parse(ARGV.shift || "https://secure.tradeportal.pro/")).tap do |browser|
   FileUtils.mkdir_p(SOCKET_DIR)
 
   Thread.new {

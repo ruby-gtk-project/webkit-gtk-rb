@@ -1,3 +1,5 @@
+require_relative './bookmarks/list'
+
 module Browser
   class Bookmarks
     def initialize(path)

@@ -10,38 +10,13 @@ module Browser
 
     def app = @app ||= Gtk::Application.new("email.kremlin.git.webkit-gtk-rb", :default_flags)
     def window = @window ||= Gtk::ApplicationWindow.new(app)
-    def entry = @entry ||= Gtk::Entry.new
 
-    def back_btn = @back_btn ||= Gtk::Button.new(label: "←")
-    def forward_btn = @forward_btn ||= Gtk::Button.new(label: "→")
-    def refresh_btn = @refresh_btn ||= Gtk::Button.new(label: "↻")
-    def stop_btn = @stop_btn ||= Gtk::Button.new(label: "✕")
-    def bookmark_btn = @bookmark_btn ||= Gtk::Button.new(label: "☆")
-
-    def navbar
-      @navbar ||= Gtk::HeaderBar.new.tap do |nav|
-        nav.pack_start(sidebar_toggle)
-        nav.pack_start(back_btn)
-        nav.pack_start(forward_btn)
-        nav.pack_start(refresh_btn)
-        nav.pack_start(stop_btn)
-        nav.pack_start(bookmark_btn)
-
-        nav.title_widget = entry
-
-        back_btn.signal_connect(:clicked) { back }
-        forward_btn.signal_connect(:clicked) { forward }
-        refresh_btn.signal_connect(:clicked) { reload }
-        stop_btn.signal_connect(:clicked) { stop }
-        bookmark_btn.signal_connect(:clicked) { toggle_bookmark }
-
-        update_nav_buttons
-      end
-    end
+    def navbar = @navbar ||= Navbar.new(main: self)
+    def sidebar = @sidebar ||= Sidebar.new(main: self)
 
     def content_pane
       @content_pane ||= Gtk::Paned.new(:horizontal).tap do |pane|
-        pane.start_child = sidebar
+        pane.start_child = sidebar.widget
         pane.end_child = web_view
         pane.position = 250
         pane.vexpand = true
@@ -65,19 +40,6 @@ module Browser
       bookmark_btn.label = bookmarks.bookmarked?(web_view.uri) ? "★" : "☆"
     end
 
-    def sidebar_toggle
-      @sidebar_toggle ||= Gtk::ToggleButton.new(label: "☰").tap do |btn|
-        btn.active = true
-      end
-    end
-
-    def sidebar
-      @sidebar ||= Gtk::Box.new(:vertical).tap do |box|
-        box.set_size_request(250, -1)
-      end
-    end
-
-
     def web_view
       @web_view ||= WebKitGtk::WebView.new.tap do |view|
         view.settings.enable_developer_extras = true
@@ -91,7 +53,7 @@ module Browser
     def run
       app.signal_connect(:activate) do
         window.set_default_size(700,700)
-        window.titlebar = navbar
+        window.titlebar = navbar.widget
         window.child = content_pane
 
         Gtk::EventControllerKey.new.tap do |c|
@@ -103,19 +65,16 @@ module Browser
         if @initial_uri.scheme.nil? && File.exist?(@initial_uri.path)
           web_view.load_html(File.read(@initial_uri.path), "file://#{@initial_uri.path}")
         else
-          web_view.load_uri(normalize_uri(@initial_uri.to_s))
+          web_view.load_uri(Navbar.normalize_uri(@initial_uri.to_s))
         end
 
         window.present
       end
 
-      entry.signal_connect(:activate) do
-        web_view.load_uri(normalize_uri(entry.text))
-      end
 
       web_view.signal_connect("load-changed") do |_, event|
-        entry.text = web_view.uri if web_view.uri
-        update_nav_buttons
+        navbar.entry.text = web_view.uri if web_view.uri
+        navbar.update_nav_buttons
 
         if event == :finished && web_view.uri
           history.add(web_view.uri, web_view.title)
@@ -126,37 +85,21 @@ module Browser
         puts "Load failed: #{failed_uri} - #{error.message}"
       end
 
-      sidebar_toggle.signal_connect(:toggled) do
-        sidebar.visible = sidebar_toggle.active?
-      end
 
       app.run
     end
 
-    def normalize_uri(input)
-      case input
-      when /\A\w+:\/\//  then input              # already has a scheme
-      when /\A\//        then "file://#{input}"  # local file path
-      when /\Alocalhost/ then "http://#{input}"  # localhost
-      when /\./          then "https://#{input}" # assume domain if any dots
-      else get_search_string(input)
-      end
-    end
-
-    def get_search_string(query)
-      "https://duckduckgo.com/?q=#{CGI.escape(query)}"
-    end
 
     # --------------------------------
     # Browser Controll Actions
     # --------------------------------
     def navigate(uri) = GLib::Idle.add { web_view.load_uri(uri); false }
     def execute_js(code) = GLib::Idle.add { web_view.evaluate_javascript(code, -1, nil, nil, nil) { |_, result| }; false }
-    def reload = GLib::Idle.add { web_view.reload; false }
-    def back = GLib::Idle.add { web_view.go_back; false }
-    def forward = GLib::Idle.add { web_view.go_forward; false }
-    def stop = GLib::Idle.add { web_view.stop_loading; false }
     def open_inspector = GLib::Idle.add { web_view.inspector.show; false }
+    def reload  = GLib::Idle.add { web_view.reload; false }
+    def back    = GLib::Idle.add { web_view.go_back; false }
+    def forward = GLib::Idle.add { web_view.go_forward; false }
+    def stop    = GLib::Idle.add { web_view.stop_loading; false }
 
     # History access (for DRb)
     def history_recent(n = 100) = history.recent(n)
@@ -172,17 +115,12 @@ module Browser
       }
     end
 
-    def update_nav_buttons
-      back_btn.sensitive = web_view.can_go_back?
-      forward_btn.sensitive = web_view.can_go_forward?
-    end
-
     def handle_shortcut(state, keyval)
       ctrl = state.control_mask?
 
       case [ctrl,  keyval]
       when [true,  KEY_r]     then reload; true
-      when [true,  KEY_l]     then entry.grab_focus; true
+      when [true,  KEY_l]     then navbar.entry.grab_focus; true
       when [true,  KEY_w]     then window.close; true
       when [true,  KEY_Left]  then back; true
       when [true,  KEY_Right] then forward; true
@@ -191,7 +129,7 @@ module Browser
       when [true,  KEY_0]     then web_view.zoom_level = 1.0; true
       when [true,  KEY_i]     then open_inspector; true
       when [true,  KEY_d]     then toggle_bookmark; true
-      when [true,  KEY_b]     then sidebar_toggle.active = !sidebar_toggle.active?; true
+      when [true,  KEY_b]     then navbar.sidebar_toggle.active = !navbar.sidebar_toggle.active?; true
       when [false, KEY_Escape] then stop; true
       else false
       end
