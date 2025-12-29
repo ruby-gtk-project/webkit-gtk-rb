@@ -24,7 +24,7 @@ module Browser
     end
     def new_tab
       tab_manager.add
-      tab_manager.notebook.page = tab_manager.notebook.n_pages
+      tab_manager.notebook.page = tab_manager.notebook.n_pages - 1
     end
     def close_current_tab = close_tab(tab_manager.current)
     def close_tab(tab) = tab_manager.close(tab)
