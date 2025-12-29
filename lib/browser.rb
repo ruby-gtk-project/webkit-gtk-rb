@@ -9,6 +9,8 @@ require 'active_model'
 
 require_relative './browser/jsonl'
 require_relative "./browser/view"
+require_relative './browser/tab'
+require_relative './browser/tab_manager'
 require_relative "./browser/user_content"
 require_relative "./browser/main"
 require_relative "./browser/navbar"

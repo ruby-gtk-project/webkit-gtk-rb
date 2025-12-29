@@ -7,6 +7,7 @@ module Browser
       stop_btn.sensitive = @main.web_view.loading?
     end
 
+    def new_tab_btn  = @new_tab_btn ||= Gtk::Button.new(label: "+")
     def back_btn     = @back_btn ||= Gtk::Button.new(label: "←")
     def entry = @entry ||= Gtk::Entry.new
     def forward_btn  = @forward_btn ||= Gtk::Button.new(label: "→")
@@ -27,9 +28,11 @@ module Browser
         nav.pack_start(refresh_btn)
         nav.pack_start(stop_btn)
         nav.pack_start(bookmark_btn)
+        nav.pack_start(new_tab_btn)
 
         nav.title_widget = entry
 
+        new_tab_btn.signal_connect(:clicked) { @main.new_tab }
         back_btn.signal_connect(:clicked) { @main.back }
         forward_btn.signal_connect(:clicked) { @main.forward }
         refresh_btn.signal_connect(:clicked) { @main.reload }

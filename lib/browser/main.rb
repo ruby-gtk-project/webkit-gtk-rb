@@ -17,10 +17,23 @@ module Browser
     def navbar = @navbar ||= Navbar.new(main: self)
     def sidebar = @sidebar ||= Sidebar.new(main: self)
 
+    def tab_manager
+      @tab_manager ||= Browser::TabManager.new(main: self).tap do |tabs|
+        tabs.add
+      end
+    end
+    def new_tab
+      tab_manager.add
+      tab_manager.notebook.page = tab_manager.notebook.n_pages - 1
+    end
+    def close_current_tab = close_tab(tab_manager.current)
+    def close_tab(tab) = tab_manager.close(tab)
+    def web_view = tab_manager.current.content
+
     def content_pane
       @content_pane ||= Gtk::Paned.new(:horizontal).tap do |pane|
         pane.start_child = sidebar.widget
-        pane.end_child = web_view
+        pane.end_child = tab_manager.notebook
         pane.position = 250
         pane.vexpand = true
       end
@@ -44,19 +57,6 @@ module Browser
       navbar.bookmark_btn.label = bookmarks.bookmarked?(web_view.uri) ? "★" : "☆"
     end
 
-    def web_view
-      @web_view ||= WebKitGtk::WebView.new.tap do |view|
-        view.network_session.cookie_manager.set_persistent_storage(
-          "#{DATA_DIR}/cookies.sqlite", :sqlite
-        )
-        view.settings.enable_developer_extras = true
-        view.settings.enable_write_console_messages_to_stdout = true
-
-        user_content.scripts.each { view.user_content_manager.add_script(_1) }
-        user_content.style_sheets.each { view.user_content_manager.add_style_sheet(_1) }
-      end
-    end
-
     def run
       app.signal_connect(:activate) do
         window.set_default_size(700,700)
@@ -76,21 +76,6 @@ module Browser
         end
 
         window.present
-      end
-
-
-      web_view.signal_connect("load-changed") do |_, event|
-        navbar.entry.text = web_view.uri if web_view.uri
-        navbar.update_nav_buttons
-        update_bookmark_button
-
-        if event == :finished && web_view.uri
-          history.add(web_view.uri, web_view.title)
-        end
-      end
-
-      web_view.signal_connect("load-failed") do |_, _, failed_uri, error|
-        puts "Load failed: #{failed_uri} - #{error.message}"
       end
 
 
@@ -129,13 +114,14 @@ module Browser
       case [ctrl,  keyval]
       when [true,  KEY_r]     then reload; true
       when [true,  KEY_l]     then navbar.entry.grab_focus; true
-      when [true,  KEY_w]     then window.close; true
+      when [true,  KEY_w]     then close_current_tab; true
       when [true,  KEY_Left]  then back; true
       when [true,  KEY_Right] then forward; true
       when [true,  KEY_plus]  then web_view.zoom_level += 0.1; true
       when [true,  KEY_minus] then web_view.zoom_level -= 0.1; true
       when [true,  KEY_0]     then web_view.zoom_level = 1.0; true
       when [true,  KEY_i]     then open_inspector; true
+      when [true,  KEY_t]     then new_tab; true
       when [true,  KEY_d]     then toggle_bookmark; true
       when [true,  KEY_b]     then navbar.sidebar_toggle.active = !navbar.sidebar_toggle.active?; true
       when [false, KEY_Escape] then stop; true
