@@ -15,7 +15,7 @@ module Browser
     def bookmark_btn = @bookmark_btn ||= Gtk::Button.new(label: "☆")
     def sidebar_toggle
       @sidebar_toggle ||= Gtk::ToggleButton.new(label: "☰").tap do |btn|
-        btn.active = true
+        btn.active = false
       end
     end
 

@@ -6,6 +6,7 @@ require 'fileutils'
 
 require_relative "#{__dir__}/../lib/browser"
 
+HOME_PAGE = ENV.fetch("BROWSER_HOME_PAGE") { "https://github.com/" }
 USER_CONTENT_DIR = "/root/.browser/user_content"
 SOCKET_DIR = "/root/tmp/browsers"
 DATA_DIR = "/root/.browser/data"
@@ -16,9 +17,7 @@ FileUtils.mkdir_p(SOCKET_DIR)
 
 ENV['WEBKIT_DATA_DIR'] = DATA_DIR
 
-
-
-Browser::Main.new(initial_uri: URI.parse(ARGV.shift || "https://secure.tradeportal.pro/")).tap do |browser|
+Browser::Main.new(initial_uri: URI.parse(ARGV.shift || HOME_PAGE)).tap do |browser|
   FileUtils.mkdir_p(SOCKET_DIR)
 
   Thread.new {

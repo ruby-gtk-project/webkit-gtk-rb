@@ -15,6 +15,7 @@ module Browser
 
     def build
       Gtk::Box.new(:vertical, 0).tap do |box|
+        box.visible = false
         box.set_size_request(250, -1)
         box.append(bookmarks_list_view)
       end

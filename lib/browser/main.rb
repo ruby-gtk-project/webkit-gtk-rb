@@ -2,6 +2,7 @@ module Browser
   class Main
     include Gdk::Keyval
 
+
     def initialize(initial_uri:)
       @initial_uri = initial_uri
     end
@@ -45,6 +46,9 @@ module Browser
 
     def web_view
       @web_view ||= WebKitGtk::WebView.new.tap do |view|
+        view.network_session.cookie_manager.set_persistent_storage(
+          "#{DATA_DIR}/cookies.sqlite", :sqlite
+        )
         view.settings.enable_developer_extras = true
         view.settings.enable_write_console_messages_to_stdout = true
 
