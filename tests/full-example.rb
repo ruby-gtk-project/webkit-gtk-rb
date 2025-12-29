@@ -68,7 +68,7 @@ class ExtensibleBrowser
     }
   end
 
-  def run = @app.run
+  def build = @app.run
 end
 
 ExtensibleBrowser.new(uri: ARGV.first || "https://webkitgtk.org/").run

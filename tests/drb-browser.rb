@@ -39,7 +39,7 @@ class Browser
     @entry ||= Gtk::Entry.new
   end
 
-  def run
+  def build
     app.signal_connect(:activate) do
       window.set_default_size(700,700)
       window.add(box)

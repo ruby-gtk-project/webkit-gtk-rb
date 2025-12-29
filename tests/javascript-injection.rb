@@ -86,7 +86,7 @@ class Browser
     end
   end
 
-  def run = @app.run
+  def build = @app.run
 end
 
 Browser.new.run
