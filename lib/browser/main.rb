@@ -87,10 +87,7 @@ module Browser
     # --------------------------------
     # Browser Controll Actions
     # --------------------------------
-    def navigate(uri) = GLib::Idle.add {
-      web_view.stop_loading
-      web_view.load_uri(uri); false
-    }
+    def navigate(uri) = GLib::Idle.add { web_view.load_uri(uri); false }
     def execute_js(code) = GLib::Idle.add { web_view.evaluate_javascript(code, -1, nil, nil, nil) { |_, result| }; false }
     def open_inspector = GLib::Idle.add { web_view.inspector.show; false }
     def reload  = GLib::Idle.add { web_view.reload; false }

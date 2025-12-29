@@ -85,7 +85,7 @@ module Browser
           #   ...later...
           #   Ruby GC frees your Ruby string  ✓ (separate memory)
           # The bug is in ruby-gnome's introspection data — it should mark this GError as "transfer none" so the finalizer doesn't try to free it. Your .to_s is the correct workaround: extract what you need into Ruby-owned memory before the C side reclaims the original.
-          mesage = error.message.to_s
+          message = error.message.to_s
           puts "Load failed: #{failed_uri}# - #{message}"
           true
         end
