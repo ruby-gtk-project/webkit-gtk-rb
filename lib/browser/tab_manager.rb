@@ -30,6 +30,7 @@ module Browser
     def close_current = close(current)
 
     def close(tab)
+      @tabs.delete(tab)
       notebook.remove_page(
         notebook.page_num(tab.content)
       )
