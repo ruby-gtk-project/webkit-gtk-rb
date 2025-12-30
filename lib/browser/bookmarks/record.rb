@@ -5,6 +5,8 @@ module Browser
       include ActiveModel::Attributes
 
       attribute :description
+      attribute :added_at
+      attribute :icon
       attribute :uri
     end
   end
