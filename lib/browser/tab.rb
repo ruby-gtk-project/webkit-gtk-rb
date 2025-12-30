@@ -4,10 +4,17 @@ module Browser
       @main = main
     end
 
+    def destroy
+      content.signal_handler_disconnect(@load_changed_handler) if @load_changed_handler
+      content.signal_handler_disconnect(@tls_handler) if @tls_handler
+      content.stop_loading
+      content.terminate_web_process
+
+      instance_variables.each { remove_instance_variable(_1) }
+    end
 
     def content
       @content ||= WebKitGtk::WebView.new.tap do |view|
-        this_tab = self
         view.network_session.cookie_manager.set_persistent_storage(
           "#{DATA_DIR}/cookies.sqlite", :sqlite
         )
@@ -17,16 +24,18 @@ module Browser
         @main.user_content.scripts.each { view.user_content_manager.add_script(_1) }
         @main.user_content.style_sheets.each { view.user_content_manager.add_style_sheet(_1) }
 
-        view.signal_connect("load-changed") do |_, event|
-          if @main.tab_manager.current == this_tab
-            @main.navbar.entry.text = view.uri if view.uri
+        @load_changed_handler = view.signal_connect("load-changed") do |_, event|
+          if @main.tab_manager.current == self
+            if view.uri && !@main.navbar.entry.has_focus?
+              @main.navbar.entry.text = view.uri
+            end
           end
 
           @main.navbar.update_nav_buttons
           @main.update_bookmark_button
 
           if view.title.present?
-            this_tab.label.text = view.title[0..20]
+            self.label.text = view.title[0..20]
           end
 
           if event == :finished && view.uri
@@ -34,7 +43,7 @@ module Browser
           end
         end
 
-        view.signal_connect("load-failed-with-tls-errors") do |_, failed_uri, certificate, error|
+        @tls_handler = view.signal_connect("load-failed-with-tls-errors") do |_, failed_uri, certificate, error|
           message = error.message.to_s
           host = URI(failed_uri).host
 

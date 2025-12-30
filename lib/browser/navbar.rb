@@ -51,6 +51,10 @@ module Browser
       end
     end
 
+    def self.get_search_string(query)
+      "https://duckduckgo.com/?q=#{CGI.escape(query)}"
+    end
+
     def self.normalize_uri(input)
       case input
       when /\A\w+:\/\//  then input              # already has a scheme
@@ -62,8 +66,5 @@ module Browser
     end
     def normalize_uri(input) = self.class.normalize_uri(input)
 
-    def get_search_string(query)
-      "https://duckduckgo.com/?q=#{CGI.escape(query)}"
-    end
   end
 end

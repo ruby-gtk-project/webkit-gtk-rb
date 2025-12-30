@@ -11,7 +11,7 @@ module Browser
     def history = @history ||= History.new("#{DATA_DIR}/history.json")
     def bookmarks = @bookmarks ||= Bookmarks.new("#{DATA_DIR}/bookmarks.jsonl")
 
-    def app = @app ||= Gtk::Application.new("email.kremlin.git.webkit-gtk-rb", :default_flags)
+    def app = @app ||= Gtk::Application.new("email.kremlin.git.webkit-gtk-rb", :non_unique)
     def window = @window ||= Gtk::ApplicationWindow.new(app)
 
     def navbar = @navbar ||= Navbar.new(main: self)
@@ -87,7 +87,7 @@ module Browser
     # --------------------------------
     # Browser Controll Actions
     # --------------------------------
-    def navigate(uri) = GLib::Idle.add { web_view.load_uri(uri); false }
+    def navigate(uri) = GLib::Idle.add { web_view.stop_loading; web_view.load_uri(uri); false }
     def execute_js(code) = GLib::Idle.add { web_view.evaluate_javascript(code, -1, nil, nil, nil) { |_, result| }; false }
     def open_inspector = GLib::Idle.add { web_view.inspector.show; false }
     def reload  = GLib::Idle.add { web_view.reload; false }

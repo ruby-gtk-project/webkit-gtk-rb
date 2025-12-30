@@ -11,6 +11,7 @@ module Browser
     def tabs = @tabs ||= []
 
     def current
+      add if tabs.empty?
       tabs[notebook.current_page]
     end
 
@@ -30,10 +31,11 @@ module Browser
     def close_current = close(current)
 
     def close(tab)
-      @tabs.delete(tab)
-      notebook.remove_page(
-        notebook.page_num(tab.content)
-      )
+      notebook.page_num(tab.content).tap do |page_num|
+        tab.destroy
+        @tabs.delete(tab)
+        notebook.remove_page(page_num)
+      end
     end
 
     def build_new_tab = Browser::Tab.new(main: @main)
